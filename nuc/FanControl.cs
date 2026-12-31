@@ -1,7 +1,7 @@
-// G-Helper NUC14SRK, GPL-3.0-or-later
-using GHelper.Fan;
+// NUC14SRK Fan Control, GPL-3.0-or-later
+using NucFanControl.Fan;
 
-namespace GHelper;
+namespace NucFanControl;
 
 internal enum ServiceHealth { Checking, Ready, Missing, Upgrade, WrongModel, WrongDriver, Conflict, BadPackage, Failed }
 

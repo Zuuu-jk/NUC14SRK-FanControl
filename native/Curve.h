@@ -1,4 +1,4 @@
-// G-Helper NUC14SRK, GPL-3.0-or-later.
+// NUC14SRK Fan Control, GPL-3.0-or-later.
 // Piecewise-linear PWM requests, not a claim of linear RPM.
 #pragma once
 struct Curve {

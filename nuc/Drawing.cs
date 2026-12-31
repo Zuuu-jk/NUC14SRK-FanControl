@@ -1,8 +1,8 @@
-// G-Helper NUC14SRK, GPL-3.0-or-later
+// NUC14SRK Fan Control, GPL-3.0-or-later
 using System.ComponentModel;
 using System.Drawing.Drawing2D;
 
-namespace GHelper;
+namespace NucFanControl;
 
 internal static class Draw
 {

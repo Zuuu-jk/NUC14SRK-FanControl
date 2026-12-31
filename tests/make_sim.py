@@ -8,7 +8,7 @@ import tempfile
 
 
 def prepare(source: Path, output: Path) -> None:
-    for name in ('GHelper-NUC.csproj', 'favicon.ico', 'NuGet.Config', 'FanControl.cs',
+    for name in ('NUC14SRK-FanControl.csproj', 'NUC14SRK.ico', 'NuGet.Config', 'FanControl.cs',
                  'PanelWindow.cs', 'Drawing.cs', 'CurveDialog.cs'):
         shutil.copy(source / name, output / name)
     shutil.copy(Path(__file__).with_name('SimClient.cs'), output)
@@ -43,11 +43,11 @@ def main() -> None:
     with tempfile.TemporaryDirectory(prefix='nuc-panel-test-') as tmp:
         output = Path(tmp)
         prepare(source, output)
-        subprocess.run([dotnet, 'build', 'GHelper-NUC.csproj', '-c', 'Release',
+        subprocess.run([dotnet, 'build', 'NUC14SRK-FanControl.csproj', '-c', 'Release',
                         '-p:OutputType=Exe', '-p:UseSharedCompilation=false',
-                        '-p:StartupObject=GHelper.SimClient', '-v', 'quiet'],
+                        '-p:StartupObject=NucFanControl.SimClient', '-v', 'quiet'],
                        cwd=output, check=True)
-        dll = output / 'bin' / 'Release' / 'net10.0-windows' / 'GHelper-NUC.dll'
+        dll = output / 'bin' / 'Release' / 'net10.0-windows' / 'NUC14SRK-FanControl.dll'
         subprocess.run([dotnet, str(dll)], cwd=output, check=True)
 
 

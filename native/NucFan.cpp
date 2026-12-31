@@ -1,4 +1,4 @@
-// G-Helper NUC14SRK fan extension. GPL-3.0-or-later, 2026-12-31.
+// NUC14SRK Fan Control. GPL-3.0-or-later, 2026-12-31.
 // Only fixed verbs and validated monotonic profiles. No client paths or raw I/O.
 #define UNICODE
 #define _UNICODE
@@ -27,7 +27,9 @@
 #pragma comment(lib, "uuid.lib")
 
 using std::wstring;
+// Keep the installed service identity so older panels cannot create a second controller.
 static wchar_t serviceName[] = L"GHelperNUC14Fan";
+constexpr auto displayName = L"NUC14SRK Fan Control";
 constexpr auto resultKey = L"SOFTWARE\\GHelperNUC14Fan";
 constexpr auto biosKey = L"HARDWARE\\DESCRIPTION\\System\\BIOS";
 constexpr auto driverBase = L"\\DriverStore\\FileRepository\\asussci2.inf_amd64_9dcdc4a5c38592f7\\ASUSSystemAnalysis\\";
@@ -593,14 +595,16 @@ static DWORD setup(bool remove) {
         DeleteFileW(staging.c_str()); if (fresh) RemoveDirectoryW(dir.c_str()); return err;
     }
     if (fresh) {
-        service.h=CreateServiceW(manager,serviceName,L"ROG NUC Fan Control",SERVICE_ALL_ACCESS,
+        service.h=CreateServiceW(manager,serviceName,displayName,SERVICE_ALL_ACCESS,
             SERVICE_WIN32_OWN_PROCESS,SERVICE_DEMAND_START,SERVICE_ERROR_NORMAL,command.c_str(),
             nullptr,nullptr,nullptr,nullptr,nullptr);
         if (!service.h) err=GetLastError();
     }
+    if (!err && !fresh && !ChangeServiceConfigW(service,SERVICE_NO_CHANGE,SERVICE_NO_CHANGE,SERVICE_NO_CHANGE,
+            nullptr,nullptr,nullptr,nullptr,nullptr,nullptr,displayName)) err=GetLastError();
     if (!err) err=grantOperator(service);
     if (!err) {
-        wchar_t desc[]=L"ROG NUC14SRK • 按需读取温度、限时满转或持续曲线调速。手动停止、异常或断开时恢复自动。";
+        wchar_t desc[]=L"NUC14SRK Fan Control • 按需读取温度、限时满转或持续曲线调速。手动停止、异常或断开时恢复自动。";
         SERVICE_DESCRIPTIONW info{desc};
         ChangeServiceConfig2W(service,SERVICE_CONFIG_DESCRIPTION,&info);
         // On an unexpected service crash SCM gets one chance to release our
@@ -630,6 +634,6 @@ int WINAPI wWinMain(HINSTANCE,HINSTANCE,PWSTR args,int) {
     }
     if (!wcscmp(args,L"--install")) return static_cast<int>(setup(false));
     if (!wcscmp(args,L"--remove")) return static_cast<int>(setup(true));
-    MessageBoxW(nullptr,L"请从 NUC Fan Control 面板使用此组件。\nLaunch GHelper-NUC.exe to open the panel.",L"NUC Fan Control",MB_OK|MB_ICONINFORMATION);
+    MessageBoxW(nullptr,L"请从 NUC14SRK Fan Control 面板使用此组件。\nLaunch NUC14SRK-FanControl.exe to open the panel.",displayName,MB_OK|MB_ICONINFORMATION);
     return ERROR_INVALID_PARAMETER;
 }

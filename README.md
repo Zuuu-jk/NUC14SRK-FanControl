@@ -1,6 +1,6 @@
-# NUC14SRK Fan Control
+# <img src="docs/icon.png" width="40" align="center" alt=""> NUC14SRK Fan Control
 
-English · [简体中文](README.zh-CN.md) · **v0.296.0-beta.1** · Windows x64
+English · [简体中文](README.zh-CN.md) · **v0.1.0-beta.1** · Windows x64
 
 **Unofficial Windows dual-fan control for the 2024 ASUS ROG NUC and NUC 14 Performance.** This project started on a ROG NUC 970 where Armoury Crate offered performance presets but no manual fan curve. Monitor CPU and GPU temperatures and both fan speeds, then choose a timed boost or a continuous curve with a gradual start.
 
@@ -30,15 +30,25 @@ The service targets one specific configuration. A matching retail model alone is
 | ASUS System Control Interface v3 | `3.1.75.0` with the expected driver path and library hash |
 | GPU temperature | NVIDIA driver with NVML |
 
-The project ships no ASUS or NVIDIA drivers or libraries. A firmware or driver update can invalidate these checks. If that happens, please [report the configuration](CONTRIBUTING.md). Keep the checks intact.
+### Where do I get AsusWinIO64.dll?
+
+**The source repository and Windows ZIP omit ASUS `AsusWinIO64.dll`, `AsusSAIO.sys` and NVIDIA drivers.** The fan service loads the ASUS diagnostics library only from the Windows DriverStore after verification. You can leave MyASUS closed.
+
+1. In **Device Manager → System devices**, open **ASUS System Control Interface v3 → Properties → Driver** to check the version.
+2. If the driver is missing, follow the [ASUS installation guide](https://www.asus.com/support/faq/1039718/) to install the driver for your exact model and restart. For ASUS diagnostics, you can also install **MyASUS** from Microsoft Store. Installing the app alone does not guarantee a matching driver and library.
+3. Reopen the panel. If it displays **Check ASUS driver**, [report your model, BIOS and driver version](CONTRIBUTING.md). This release checks the registered `AsusSAIO.sys` path, DLL size, SHA-256 and required exports. Please keep system files intact and leave DLLs out of reports.
+
+For comparison, [AsusFanControl](https://github.com/Karmel0x/AsusFanControl#compatibility) and [FanControl++](https://github.com/Legend0fHell/FanControlPP#disclaimer) both document bundling a DLL with the same name. **This app ignores DLLs copied next to the EXE.**
 
 ## Build and run
+
+**Upgrading?** NUC14SRK Fan Control starts its own version sequence at `v0.1.0-beta.1`. Choose the newest release by publication date. Select **Restore auto** if fan control is active. Disable **Auto-start** in the previous build and choose **Exit** from the tray. The new panel reads your saved curve, language and duration. Re-enable auto-start in the new panel if desired.
 
 For the prebuilt beta, download the Windows x64 ZIP from [Releases](https://github.com/Zuuu-jk/NUC14SRK-FanControl/releases), extract it and continue with step 2. The binaries are unsigned. Compare the ZIP with the published SHA-256 checksum.
 
 1. Install MSVC with C++17 support, the Windows SDK and the [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0). In an **x64 Developer PowerShell for Visual Studio**, run `./build-local.ps1` from the repository root. The script builds the service, runs simulated tests and packages the panel with the matching service hash. It requires no administrator privileges or fan access.
-2. Keep `package/GHelper-NUC.exe` and `package/NucFan.exe` together. The panel uses the [Windows x64 .NET Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0). The executable and service retain their original names for upgrades.
-3. Launch **GHelper-NUC.exe** as your regular user. Click **English** at the bottom right if the panel opens in Chinese. Install or update the on-demand fan service from the panel. Windows requests administrator approval for that step.
+2. Keep `NUC14SRK-FanControl.exe` and `NucFan.exe` from the same release together in one folder. Local builds place both files in `package/`. The panel uses the [Windows x64 .NET Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0).
+3. Launch **NUC14SRK-FanControl.exe** as your regular user. Click **English** at the bottom right if the panel opens in Chinese. Install or update the on-demand fan service from the panel. Windows requests administrator approval for that step.
 4. Check the readings before starting. A dash means a sensor is unavailable. Confirm that **Restore auto** works before leaving the panel in the tray.
 
 ## Choose how to cool the system

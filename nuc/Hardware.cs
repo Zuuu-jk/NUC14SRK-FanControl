@@ -1,11 +1,11 @@
-// Local G-Helper NUC variant, GPL-3.0-or-later.
+// NUC14SRK Fan Control, GPL-3.0-or-later.
 // The ATKACPI transport and profile constants follow G-Helper v0.295.
-using GHelper.Fan;
+using NucFanControl.Fan;
 using Microsoft.Win32;
 using Microsoft.Win32.SafeHandles;
 using System.Runtime.InteropServices;
 
-namespace GHelper;
+namespace NucFanControl;
 
 internal readonly record struct Metrics(int? Cpu, int? Gpu, int? CpuRpm, int? GpuRpm);
 

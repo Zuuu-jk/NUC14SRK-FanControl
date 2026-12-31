@@ -5,7 +5,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 
-namespace GHelper.Fan;
+namespace NucFanControl.Fan;
 
 internal sealed class NucFanClient : IDisposable
 {

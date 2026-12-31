@@ -1,8 +1,8 @@
-// G-Helper NUC14SRK, GPL-3.0-or-later. Only explicit user actions change a profile.
+// NUC14SRK Fan Control, GPL-3.0-or-later. Only explicit user actions change a profile.
 using Microsoft.Win32;
 using System.Text.Json;
 
-namespace GHelper;
+namespace NucFanControl;
 
 internal static class Ui
 {
@@ -19,13 +19,17 @@ internal static class Ui
 internal static class Preferences
 {
     const string Run=@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run";
-    const string Key=@"HKEY_CURRENT_USER\Software\GHelper-NUC";
-    const string Name="GHelper-NUC";
+    internal const string Key=@"HKEY_CURRENT_USER\Software\NUC14SRK-FanControl";
+    const string Name="NUC14SRK Fan Control";
+    const string LegacyName="GHelper-NUC";
+    // Upgrades read prior values per setting, without changing the old installation.
+    internal static object? Setting(string name) => Registry.GetValue(Key,name,null)
+        ?? Registry.GetValue(@"HKEY_CURRENT_USER\Software\"+LegacyName,name,null);
     static string Command => $"\"{Application.ExecutablePath}\" --tray";
     internal static bool English
     {
         get {
-            try {return Registry.GetValue(Key,"Language",null) is "en";}
+            try {return Setting("Language") is "en";}
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
             {return false;}
         }
@@ -47,11 +51,11 @@ internal static class Preferences
     }
     static int Last(string key,string original,int fallback)
     {
-        if (Registry.GetValue(Key,key,null) is int n) return n;
+        if (Setting(key) is int n) return n;
         // Read only two settings from the previous NUC build. Do not import
         // old configuration, subscribe to changes or rewrite that file.
         try {
-            string path=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),Name,"config.json");
+            string path=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),LegacyName,"config.json");
             if (File.Exists(path)) {
                 using var data=JsonDocument.Parse(File.ReadAllText(path));
                 if (data.RootElement.TryGetProperty(original,out var item) && item.TryGetInt32(out n)) return n;
@@ -92,6 +96,7 @@ internal static class Program
         bool tray=args.Length==1 && args[0]=="--tray";
         if ((args.Length!=0 && !tray) || !Environment.UserInteractive) return;
         ApplicationConfiguration.Initialize();
+        // Share the single-instance event with earlier NUC builds during upgrades.
         using var signal=new EventWaitHandle(false,EventResetMode.AutoReset,@"Local\GHelperNUC.Compact.Open",out bool first);
         if (!first) { if (!tray) signal.Set(); return; }
         using var window=new PanelWindow();

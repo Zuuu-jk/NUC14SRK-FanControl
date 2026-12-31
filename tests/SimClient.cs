@@ -1,5 +1,5 @@
 // No service API, registry write, DLL or device is used by this test harness.
-namespace GHelper.Fan {
+namespace NucFanControl.Fan {
 internal sealed class NucFanClient:IDisposable {
   internal static bool Pending,Supported=true;
   internal static ServiceHealth Health=ServiceHealth.Ready;
@@ -40,13 +40,39 @@ internal sealed class NucFanClient:IDisposable {
   internal static Task Install()=>throw new Exception();
 }
 }
-namespace GHelper {
-using C=GHelper.Fan.NucFanClient;
+namespace NucFanControl {
+using C=NucFanControl.Fan.NucFanClient;
 static class SimClient {
+    const string Legacy=@"HKEY_CURRENT_USER\Software\GHelper-NUC";
+    const string Key=@"HKEY_CURRENT_USER\Software\NUC14SRK-FanControl";
+    const string Run=@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run";
+    const string Startup="NUC14SRK Fan Control";
     static int hits;
     static void Check(bool expected) {hits++;if(!expected)throw new Exception("check "+hits);}
+    static void CheckMigration() {
+        var values=FakeRegistry.Values;
+        values[(Legacy,"Language")]="en";
+        values[(Legacy,"Profile")]=2;
+        values[(Legacy,"Seconds")]=10;
+        values[(Legacy,"Curve")]="track:62:66:78:87:95:100";
+        Check(Preferences.English && Preferences.Profile==2 && Preferences.Seconds==15);
+        Check(CurveProfile.Load().SequenceEqual(new[]{62,66,78,87,95,100}));
+        Preferences.English=false;
+        Check(!Preferences.English && Preferences.Profile==2 && Preferences.Seconds==15);
+        Preferences.Profile=0;
+        Preferences.Seconds=300;
+        CurveProfile.Save("track:60:65:75:85:91:100");
+        Check(!Preferences.English && Preferences.Profile==0 && Preferences.Seconds==300);
+        Check(CurveProfile.Load().SequenceEqual(new[]{60,65,75,85,91,100}));
+        Check(values[(Key,"Language")] is "zh-CN" && values[(Key,"Profile")] is 0 &&
+              values[(Key,"Seconds")] is 300 && values[(Key,"Curve")] is "track:60:65:75:85:91:100");
+        Check(values[(Legacy,"Language")] is "en" && values[(Legacy,"Profile")] is 2 &&
+              values[(Legacy,"Seconds")] is 10 && values[(Legacy,"Curve")] is "track:62:66:78:87:95:100");
+        values.Clear();
+    }
     static int Main() {
         try {
+          CheckMigration();
           using var fan=new FanControl();
           var issues=new List<string>();
           fan.Error+=issues.Add;
@@ -77,7 +103,7 @@ static class SimClient {
             Check(!fan.InControl && C.last=="monitor");
           }
           foreach(var (oldDuration,expected) in new[]{(10,15),(15,15),(60,60),(300,300),(0,60),(12,60)}){
-            FakeRegistry.Seconds=oldDuration;
+            FakeRegistry.Values[(Key,"Seconds")]=oldDuration;
             Check(Preferences.Seconds==expected);
           }
           foreach(int sec in new[]{15,60,300}) {
@@ -128,18 +154,17 @@ static class SimClient {
             fan.RestoreOnly();
             Check(fan.Idle && fan.CanChange && !fan.CanRestore);
           }
-          FakeRegistry.Command="curve:180:62:66:78:87:100";
+          FakeRegistry.Values[(Key,"Curve")]="curve:180:62:66:78:87:100";
           var old=CurveProfile.Load();
           Check(old.SequenceEqual(new[]{62,66,78,87,95,100}));
-          FakeRegistry.Command="curve:300:65:77:90:97:100";
+          FakeRegistry.Values[(Key,"Curve")]="curve:300:65:77:90:97:100";
           old=CurveProfile.Load();
           Check(old.SequenceEqual(new[]{65,77,90,97,97,100}));
-          FakeRegistry.Command="curve6:60:60:65:75:85:91:100";
+          FakeRegistry.Values[(Key,"Curve")]="curve6:60:60:65:75:85:91:100";
           old=CurveProfile.Load();
           Check(old.SequenceEqual(new[]{60,65,75,85,91,100}));
           CurveProfile.Save(CurveProfile.Encode(old));
-          Check(FakeRegistry.Command=="track:60:65:75:85:91:100" && CurveProfile.Load().SequenceEqual(old));
-          FakeRegistry.Command=null;
+          Check(FakeRegistry.Values[(Key,"Curve")] is "track:60:65:75:85:91:100" && CurveProfile.Load().SequenceEqual(old));
           foreach(string invalid in new[]{"curve6:60:59:65:75:90:95:100","curve6:60:65:61:75:90:95:100","curve6:10:60:60:60:60:95:100",
             "curve6:300:60:65:75:90:95:99","curve6:301:60:65:75:90:95:100","curve6:10:60:65:75:90:95:100:0","curve6:010:60:65:75:90:95:100",
             "curve6:60:60:65:75:90:95:","curve6:60:60:65:75:90:95","curve6:-5:60:65:75:90:95:100","curve6:60:60:65:75:90:95:100X",
@@ -162,13 +187,14 @@ static class SimClient {
           try {Hardware.SetProfile(1);throw new Exception("not blocked");}catch(InvalidOperationException){}
           try {Hardware.SetProfile(3);throw new Exception("invalid mode");}catch(ArgumentOutOfRangeException){}
           Preferences.AutoStart=true;
-          Check(Preferences.AutoStart && FakeRegistry.Command=="\""+Application.ExecutablePath+"\" --tray");
+          Check(Preferences.AutoStart && (FakeRegistry.Values[(Run,Startup)] as string)=="\""+Application.ExecutablePath+"\" --tray");
+          Check(FakeRegistry.GetValue(Run,"GHelper-NUC",null)==null);
           Ui.SetEnglish(true);
-          Check(Preferences.AutoStart && Ui.English && Preferences.English && FakeRegistry.Language=="en");
+          Check(Preferences.AutoStart && Ui.English && Preferences.English && FakeRegistry.Values[(Key,"Language")] is "en");
           Ui.SetEnglish(false);
-          Check(Preferences.AutoStart && !Ui.English && !Preferences.English && FakeRegistry.Language=="zh-CN");
+          Check(Preferences.AutoStart && !Ui.English && !Preferences.English && FakeRegistry.Values[(Key,"Language")] is "zh-CN");
           Preferences.AutoStart=false;
-          Check(!Preferences.AutoStart && FakeRegistry.Command==null);
+          Check(!Preferences.AutoStart && FakeRegistry.GetValue(Run,Startup,null)==null);
           var previous=Hardware.request;
           foreach(var (mask,id,profile) in new[]{(1,0,-1),(2,1,2),(4,2,0),(8,3,1),(16,4,-1),(0,99,-1),(6,6,-1)}) {
               FakeRegistry.ACMode=id;
@@ -179,30 +205,25 @@ static class SimClient {
               Check(Preferences.ArmouryProfile()==profile);
           }
           FakeRegistry.SelectedMode=null; FakeRegistry.ACMode=null;
-          Check(Preferences.ArmouryProfile()==null && Hardware.request==previous && FakeRegistry.Command==null);
-          Console.WriteLine($"PASS {hits} checks incl. preflight, upgrade recovery, 15/60/300 s, fan sequencing, profiles, Armoury mapping and login toggle");
+          Check(Preferences.ArmouryProfile()==null && Hardware.request==previous && FakeRegistry.GetValue(Run,Startup,null)==null);
+          Console.WriteLine($"PASS {hits} checks incl. preference migration, preflight, upgrade recovery, 15/60/300 s, fan sequencing, profiles, Armoury mapping and login toggle");
           return 0;
         }catch(Exception ex){Console.Error.WriteLine(ex);return 1;}
     }
 }
 static class FakeRegistry {
   internal static bool LegacyExists(string path)=>false;
-  internal static string? Command;
-  internal static string? Language;
-  internal static int? SelectedMode, ACMode, Seconds;
-  internal static object? GetValue(string path,string name,object? unused)=>name switch {
-    "SelectedMode"=>SelectedMode,"ThrottleModeOnAC"=>ACMode,"Language"=>Language,"Seconds"=>Seconds,_=>Command
+  internal static readonly Dictionary<(string,string),object> Values=new();
+  internal static int? SelectedMode, ACMode;
+  internal static object? GetValue(string path,string name,object? fallback)=>name switch {
+    "SelectedMode"=>SelectedMode,"ThrottleModeOnAC"=>ACMode,_=>Values.TryGetValue((path,name),out var value) ? value : fallback
   };
-  internal static void SetValue(string path,string name,object data) {
-    if(name=="Language") Language=(string)data;
-    else if (name=="Seconds") Seconds=(int)data;
-    else Command=(string)data;
-  }
-  internal static FakeKey CurrentUser=>new();
+  internal static void SetValue(string path,string name,object data)=>Values[(path,name)]=data;
+  internal static FakeKey CurrentUser=>new("HKEY_CURRENT_USER");
 }
-class FakeKey:IDisposable {
-  public FakeKey OpenSubKey(string sub,bool write)=>this;
-  public void DeleteValue(string name,bool throws)=>FakeRegistry.Command=null;
+class FakeKey(string path):IDisposable {
+  public FakeKey OpenSubKey(string sub,bool write)=>new(path+@"\"+sub);
+  public void DeleteValue(string name,bool throws)=>FakeRegistry.Values.Remove((path,name));
   public void Dispose(){}
 }
 }

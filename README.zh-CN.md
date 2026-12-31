@@ -1,6 +1,6 @@
-# NUC14SRK Fan Control
+# <img src="docs/icon.png" width="40" align="center" alt=""> NUC14SRK Fan Control
 
-[English](README.md) · 简体中文 · **v0.296.0-beta.1** · Windows x64
+[English](README.md) · 简体中文 · **v0.1.0-beta.1** · Windows x64
 
 **2024 款华硕 ROG NUC 与 NUC 14 Performance 的非官方 Windows 双风扇控制工具。** 这款工具起源于一台 ROG NUC 970。它的奥创中心能切换性能模式，却没有手动风扇曲线。面板显示 CPU、GPU 温度和两路转速，提供平滑启动、限时满转和持续曲线调速。
 
@@ -30,15 +30,25 @@
 | ASUS System Control Interface v3 | `3.1.75.0`，驱动路径和库文件哈希均须匹配 |
 | GPU 温度 | 带 NVML 的 NVIDIA 显卡驱动 |
 
-项目不附带华硕或 NVIDIA 的驱动和库文件。更新固件或驱动后如果兼容性检查未通过，请保留校验并[反馈配置](CONTRIBUTING.md)。
+### 缺少 AsusWinIO64.dll 怎么办？
+
+**源码和 Windows 下载包均不含华硕的 `AsusWinIO64.dll`、`AsusSAIO.sys` 或 NVIDIA 驱动。** 风扇服务只从 Windows 驱动存储区（DriverStore）加载经过校验的华硕诊断库。使用时无需打开 MyASUS。
+
+1. 在「设备管理器 → 系统设备」中找到 **ASUS System Control Interface v3**，打开「属性 → 驱动程序」查看版本。
+2. 如果缺少驱动，按[华硕官方安装指南](https://www.asus.com.cn/support/faq/1039718/)从对应机型的支持页安装驱动并重启。如需使用原厂诊断，可在 Microsoft Store 搜索并安装 **MyASUS（华硕管家）**。只安装应用无法保证驱动和诊断库匹配。
+3. 重新打开面板。若显示「驱动不兼容」，请[反馈机型、BIOS 和驱动版本](CONTRIBUTING.md)。本版会核对 `AsusSAIO.sys` 的注册路径以及 DLL 的大小、SHA-256 和所需接口。请勿替换系统文件或上传 DLL。
+
+[AsusFanControl](https://github.com/Karmel0x/AsusFanControl#compatibility) 和 [FanControl++](https://github.com/Legend0fHell/FanControlPP#disclaimer) 在各自的 README 中注明附带了同名 DLL，供了解不同项目的打包方式。**本程序不会加载复制到 EXE 旁的 DLL。**
 
 ## 构建与运行
+
+**从旧版升级时，请按发布日期选择最新版本。** NUC14SRK Fan Control 从 `v0.1.0-beta.1` 开始独立编号。若正在接管风扇，请先点「恢复自动」。更新前请关闭旧版「开机自启」，从托盘菜单选择「退出」。新版会读取原有曲线、语言和时长。如需自启，请在新面板中重新开启。
 
 直接使用可在 [Releases](https://github.com/Zuuu-jk/NUC14SRK-FanControl/releases) 下载 Windows x64 压缩包，解压后从第 2 步开始。程序未签名，请核对发布页列出的 SHA-256 校验值。
 
 1. 准备支持 C++17 的 MSVC、Windows SDK 和 [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)。在 **Visual Studio x64 开发者 PowerShell** 中进入仓库根目录，运行 `./build-local.ps1`。脚本会编译服务、执行模拟测试，再把服务的哈希值写入配套面板。构建无需管理员权限，也不会操作风扇。
-2. 将 `package/GHelper-NUC.exe` 和 `package/NucFan.exe` 放在同一目录。面板需要 [Windows x64 版 .NET Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)。程序和服务保留原有文件名以兼容升级。
-3. 用普通用户权限启动 **GHelper-NUC.exe**。可在右下角切换语言。在面板内安装或更新按需风扇服务时，Windows 会请求管理员确认。
+2. 将同一版本的 `NUC14SRK-FanControl.exe` 和 `NucFan.exe` 放在同一目录。本地构建会将两者放入 `package/`。面板需要 [Windows x64 版 .NET Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)。
+3. 用普通用户权限启动 **NUC14SRK-FanControl.exe**。可在右下角切换语言。在面板内安装或更新按需风扇服务时，Windows 会请求管理员确认。
 4. 接管前请核对读数，破折号代表传感器数据不可用。首次使用时请先确认「恢复自动」有效，再考虑收起到托盘运行。
 
 ## 调速与性能模式

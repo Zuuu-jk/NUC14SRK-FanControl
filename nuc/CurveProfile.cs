@@ -1,12 +1,11 @@
-// G-Helper NUC14SRK, GPL-3.0-or-later
+// NUC14SRK Fan Control, GPL-3.0-or-later
 using Microsoft.Win32;
 using System.Globalization;
 
-namespace GHelper;
+namespace NucFanControl;
 
 internal static class CurveProfile
 {
-    const string Settings=@"HKEY_CURRENT_USER\Software\GHelper-NUC";
     internal const string Prefix="track:";
     internal static string Encode(int[] points)
     {
@@ -36,10 +35,10 @@ internal static class CurveProfile
         return CurveDialog.ValidPoints(points) && (first==2 || Encode(points)==text) ? points : null;
     }
     internal static bool Valid(string text) => Decode(text)!=null;
-    internal static int[] Load() => Decode(Registry.GetValue(Settings,"Curve",null) as string,true)
+    internal static int[] Load() => Decode(Preferences.Setting("Curve") as string,true)
         ?? (int[])CurveDialog.Recommended.Clone();
     internal static void Save(string text)
     {
-        if (Valid(text)) Registry.SetValue(Settings,"Curve",text);
+        if (Valid(text)) Registry.SetValue(Preferences.Key,"Curve",text);
     }
 }

@@ -1,9 +1,9 @@
-// G-Helper NUC14SRK, GPL-3.0-or-later
+// NUC14SRK Fan Control, GPL-3.0-or-later
 using System.Runtime.InteropServices;
-using GHelper.Fan;
-using static GHelper.Ui;
+using NucFanControl.Fan;
+using static NucFanControl.Ui;
 
-namespace GHelper;
+namespace NucFanControl;
 
 internal sealed class PanelWindow : Form
 {
@@ -11,6 +11,7 @@ internal sealed class PanelWindow : Form
         boost=new("boost",""), duration=new("duration",""), curve=new("curve",""),
         startup=new("start",""), language=new("language",""), hide=new("close","");
     readonly NotifyIcon tray=new();
+    readonly Bitmap? logo;
     readonly ToolTip tip=new();
     readonly ContextMenuStrip menu=new(), times=new();
     readonly ToolStripMenuItem showItem=new(), restoreItem=new(), exitItem=new();
@@ -28,6 +29,7 @@ internal sealed class PanelWindow : Form
     internal PanelWindow()
     {
         Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        logo=Icon?.ToBitmap();
         FormBorderStyle=FormBorderStyle.None;
         AutoScaleMode=AutoScaleMode.None;
         BackColor=Draw.Background;
@@ -188,8 +190,9 @@ internal sealed class PanelWindow : Form
         g.ScaleTransform(dpi,dpi);
         g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
         g.TextRenderingHint=System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
-        Draw.Glyph(g,"fan",30,26,1.02f,Draw.Blue);
+        if (logo is not null) g.DrawImage(logo,new Rectangle(18,13,25,25));
         Draw.Text(g,"NUC14SRK Fan Control",49,25,16,Draw.Ink,true,latin:true);
+        Draw.Text(g,"v"+Application.ProductVersion,333,26,11,Draw.Muted,latin:true,end:true);
         Draw.Sensor(g,20,true,metrics.Cpu,metrics.CpuRpm);
         Draw.Sensor(g,200,false,metrics.Gpu,metrics.GpuRpm);
         Draw.Text(g,Pick("性能模式","Performance mode"),21,188,14,Draw.Ink,true);
@@ -215,7 +218,7 @@ internal sealed class PanelWindow : Form
         curve.Set(fan.OnCurve?Pick("曲线接管中","Curve active"):Pick("曲线接管","Fan curve"),change && fan.Installed && fan.CanClick,fan.OnCurve);
         curve.Detail=info;
         string title=fan.OnCurve ? Pick("NUC14SRK Fan Control · 曲线接管 · ","NUC14SRK Fan Control · Fan curve · ")+info :
-            fan.InControl ? "NUC14SRK Fan Control · "+fan.ButtonText+" "+fan.Countdown : Text;
+            fan.InControl ? "NUC14SRK Fan Control · "+fan.ButtonText+" "+fan.Countdown : Text+" · v"+Application.ProductVersion;
         if (tray.Text!=title) tray.Text=title;
     }
     void RefreshArmoury()
@@ -355,6 +358,7 @@ internal sealed class PanelWindow : Form
             timer.Dispose();
             fan.Dispose();
             tray.Dispose();
+            logo?.Dispose();
             times.Dispose();
             menu.Dispose();
             tip.Dispose();
