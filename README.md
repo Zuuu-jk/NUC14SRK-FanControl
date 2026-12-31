@@ -6,9 +6,19 @@ English · [简体中文](README.zh-CN.md) · **v0.1.0-beta.1** · Windows x64
 
 Extract the ZIP and run `NUC14SRK-FanControl.exe`. Keep `NucFan.exe` in the same folder. Requires [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) and a [compatible ASUS driver](#check-compatibility-first).
 
-**Unofficial Windows dual-fan control for the 2024 ASUS ROG NUC and NUC 14 Performance.** This project started on a ROG NUC 970 where Armoury Crate offered performance presets but no manual fan curve. Monitor CPU and GPU temperatures and both fan speeds, then choose a timed boost or a continuous curve with a gradual start.
+**Unofficial Windows dual-fan control for the 2024 ASUS ROG NUC and NUC 14 Performance.** Monitor CPU and GPU temperatures and both fan speeds, switch performance presets, or start a timed boost or continuous fan curve.
 
 <img src="docs/panel-en.png" width="338" alt="Dual fan panel"> <img src="docs/curve-en.png" width="420" alt="Six-point fan curve editor">
+
+## How did the same NUC go from 2,200 to 4,000 RPM?
+
+On my ROG NUC 970, Armoury Crate offered performance presets but no manual fan curve. The highest CPU fan speed I saw in Turbo was about **2,200 RPM**. Then I ran the MyASUS fan diagnostic and saw nearly **4,000 RPM**. That raised a question. If diagnostics could speed the fans up, could we also make them run somewhere in between?
+
+We found controls for fan test mode and PWM duty in the ASUS diagnostics library on this machine. During one short test, both fan speeds fell as we stepped the command down from **80% → 75% → 70%**. That gave us a way to run a temperature curve in a Windows service. It sends both fans the same duty command, checks each RPM separately and exits test mode to hand control back to firmware.
+
+**[How it works, with measurements and source links](docs/how-it-works.md)** · [Startup and handoff data](docs/measurements.md)
+
+These observations come from one machine. The 2,200 RPM reading does not establish a model-wide limit. The app leaves BIOS settings and CPU power limits untouched.
 
 ## The NUC14SRK family
 
