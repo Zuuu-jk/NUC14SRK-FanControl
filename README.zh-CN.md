@@ -2,6 +2,10 @@
 
 [English](README.md) · 简体中文 · **v0.1.0-beta.1** · Windows x64
 
+**[直接下载 Windows x64 版（ZIP）](https://github.com/Zuuu-jk/NUC14SRK-FanControl/releases/download/v0.1.0-beta.1/NUC14SRK-FanControl-v0.1.0-beta.1-win-x64.zip)** · [SHA-256 校验值](https://github.com/Zuuu-jk/NUC14SRK-FanControl/releases/download/v0.1.0-beta.1/SHA256SUMS.txt) · [更新说明](https://github.com/Zuuu-jk/NUC14SRK-FanControl/releases/tag/v0.1.0-beta.1)
+
+解压后运行 `NUC14SRK-FanControl.exe`，将 `NucFan.exe` 保留在同一文件夹。需要 [.NET 10 桌面运行时 x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) 和[兼容的华硕驱动](#先核对兼容性)。
+
 **2024 款华硕 ROG NUC 与 NUC 14 Performance 的非官方 Windows 双风扇控制工具。** 这款工具起源于一台 ROG NUC 970。它的奥创中心能切换性能模式，却没有手动风扇曲线。面板显示 CPU、GPU 温度和两路转速，提供平滑启动、限时满转和持续曲线调速。
 
 <img src="docs/panel-zh.png" width="338" alt="双风扇主面板"> <img src="docs/curve-zh.png" width="420" alt="六点温度曲线编辑器">
@@ -44,7 +48,7 @@
 
 **从旧版升级时，请按发布日期选择最新版本。** NUC14SRK Fan Control 从 `v0.1.0-beta.1` 开始独立编号。若正在接管风扇，请先点「恢复自动」。更新前请关闭旧版「开机自启」，从托盘菜单选择「退出」。新版会读取原有曲线、语言和时长。如需自启，请在新面板中重新开启。
 
-直接使用可在 [Releases](https://github.com/Zuuu-jk/NUC14SRK-FanControl/releases) 下载 Windows x64 压缩包，解压后从第 2 步开始。程序未签名，请核对发布页列出的 SHA-256 校验值。
+直接使用请[下载 Windows x64 压缩包](https://github.com/Zuuu-jk/NUC14SRK-FanControl/releases/download/v0.1.0-beta.1/NUC14SRK-FanControl-v0.1.0-beta.1-win-x64.zip)，解压后从第 2 步开始。程序未签名，请核对 [SHA-256 校验值](https://github.com/Zuuu-jk/NUC14SRK-FanControl/releases/download/v0.1.0-beta.1/SHA256SUMS.txt)。
 
 1. 准备支持 C++17 的 MSVC、Windows SDK 和 [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)。在 **Visual Studio x64 开发者 PowerShell** 中进入仓库根目录，运行 `./build-local.ps1`。脚本会编译服务、执行模拟测试，再把服务的哈希值写入配套面板。构建无需管理员权限，也不会操作风扇。
 2. 将同一版本的 `NUC14SRK-FanControl.exe` 和 `NucFan.exe` 放在同一目录。本地构建会将两者放入 `package/`。面板需要 [Windows x64 版 .NET Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)。

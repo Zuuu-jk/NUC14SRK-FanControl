@@ -2,6 +2,10 @@
 
 English · [简体中文](README.zh-CN.md) · **v0.1.0-beta.1** · Windows x64
 
+**[Download for Windows x64 (ZIP)](https://github.com/Zuuu-jk/NUC14SRK-FanControl/releases/download/v0.1.0-beta.1/NUC14SRK-FanControl-v0.1.0-beta.1-win-x64.zip)** · [SHA-256](https://github.com/Zuuu-jk/NUC14SRK-FanControl/releases/download/v0.1.0-beta.1/SHA256SUMS.txt) · [Release notes](https://github.com/Zuuu-jk/NUC14SRK-FanControl/releases/tag/v0.1.0-beta.1)
+
+Extract the ZIP and run `NUC14SRK-FanControl.exe`. Keep `NucFan.exe` in the same folder. Requires [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) and a [compatible ASUS driver](#check-compatibility-first).
+
 **Unofficial Windows dual-fan control for the 2024 ASUS ROG NUC and NUC 14 Performance.** This project started on a ROG NUC 970 where Armoury Crate offered performance presets but no manual fan curve. Monitor CPU and GPU temperatures and both fan speeds, then choose a timed boost or a continuous curve with a gradual start.
 
 <img src="docs/panel-en.png" width="338" alt="Dual fan panel"> <img src="docs/curve-en.png" width="420" alt="Six-point fan curve editor">
@@ -44,7 +48,7 @@ For comparison, [AsusFanControl](https://github.com/Karmel0x/AsusFanControl#comp
 
 **Upgrading?** NUC14SRK Fan Control starts its own version sequence at `v0.1.0-beta.1`. Choose the newest release by publication date. Select **Restore auto** if fan control is active. Disable **Auto-start** in the previous build and choose **Exit** from the tray. The new panel reads your saved curve, language and duration. Re-enable auto-start in the new panel if desired.
 
-For the prebuilt beta, download the Windows x64 ZIP from [Releases](https://github.com/Zuuu-jk/NUC14SRK-FanControl/releases), extract it and continue with step 2. The binaries are unsigned. Compare the ZIP with the published SHA-256 checksum.
+For the prebuilt beta, [download the Windows x64 ZIP](https://github.com/Zuuu-jk/NUC14SRK-FanControl/releases/download/v0.1.0-beta.1/NUC14SRK-FanControl-v0.1.0-beta.1-win-x64.zip), extract it and continue with step 2. The binaries are unsigned. Compare the ZIP with the [published SHA-256 checksum](https://github.com/Zuuu-jk/NUC14SRK-FanControl/releases/download/v0.1.0-beta.1/SHA256SUMS.txt).
 
 1. Install MSVC with C++17 support, the Windows SDK and the [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0). In an **x64 Developer PowerShell for Visual Studio**, run `./build-local.ps1` from the repository root. The script builds the service, runs simulated tests and packages the panel with the matching service hash. It requires no administrator privileges or fan access.
 2. Keep `NUC14SRK-FanControl.exe` and `NucFan.exe` from the same release together in one folder. Local builds place both files in `package/`. The panel uses the [Windows x64 .NET Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0).
