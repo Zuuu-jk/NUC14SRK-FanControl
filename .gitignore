@@ -1,0 +1,32 @@
+# Local builds
+**/bin/
+**/obj/
+build/
+package/
+.vs/
+.idea/
+.vscode/
+__pycache__/
+*.user
+*.suo
+*.pdb
+*.exe
+*.obj
+*.lib
+*.dll
+*.sys
+*.inf
+*.cat
+*.cab
+*.zip
+*.dmp
+*.log
+*.csv
+*.key
+*.pfx
+.env
+.env.*
+# Never commit a local driver or diagnostic backup.
+[Bb]ackup*/
+[Dd]river[Ss]tore/
+私人备份*/

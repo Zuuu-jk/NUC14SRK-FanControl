@@ -1,0 +1,86 @@
+# NUC14SRK Fan Control
+
+English · [简体中文](README.zh-CN.md) · **v0.296.0-beta.1** · Windows x64
+
+**Unofficial Windows dual-fan control for the 2024 ASUS ROG NUC and NUC 14 Performance.** This project started on a ROG NUC 970 where Armoury Crate offered performance presets but no manual fan curve. Monitor CPU and GPU temperatures and both fan speeds, then choose a timed boost or a continuous curve with a gradual start.
+
+<img src="docs/panel-en.png" width="338" alt="Dual fan panel"> <img src="docs/curve-en.png" width="420" alt="Six-point fan curve editor">
+
+## The NUC14SRK family
+
+| Model | Processor | Laptop GPU | Configuration | Hardware evidence |
+| --- | --- | --- | --- | --- |
+| ROG NUC 760 | Core Ultra 7 155H | RTX 4060 | Mini PC | Unverified |
+| ROG NUC 970 | Core Ultra 9 185H | RTX 4070 | Mini PC | Short tests on one unit |
+| NUC 14 Performance 760 | Core Ultra 7 155H | RTX 4060 | Barebones kit | Unverified |
+| NUC 14 Performance 970 | Core Ultra 9 185H | RTX 4070 | Barebones kit | Unverified |
+
+ASUS identifies the [ROG NUC](https://rog.asus.com.cn/support/faq/1053270/) and the [NUC 14 Performance kit](https://dlcdnets.asus.com/pub/ASUS/NUC/NUC_14_Performance/E23494_NUC_14_Performance_NUC14SRK_Kit_EM_WEB.pdf?model=NUC14SRK) as `NUC14SRK`. Shared platform identifiers do not guarantee identical firmware behavior. Only the listed 970 configuration has hardware results.
+
+> **Experimental hardware control.** The service uses an ASUS diagnostic mode for fan control. Continuous use of that mode is unverified. Keep the first run supervised and avoid concurrent MyASUS fan diagnostics or other fan controllers. **Restore auto** returns control to the firmware. Closing the panel only hides it.
+
+## Check compatibility first
+
+The service targets one specific configuration. A matching retail model alone is insufficient.
+
+| Component | Reference system |
+| --- | --- |
+| System / board | `NUC14SRK` / `NUC14SRB` |
+| BIOS | `SRMTL357.0049.2026.0727.2101` |
+| ASUS System Control Interface v3 | `3.1.75.0` with the expected driver path and library hash |
+| GPU temperature | NVIDIA driver with NVML |
+
+The project ships no ASUS or NVIDIA drivers or libraries. A firmware or driver update can invalidate these checks. If that happens, please [report the configuration](CONTRIBUTING.md). Keep the checks intact.
+
+## Build and run
+
+For the prebuilt beta, download the Windows x64 ZIP from [Releases](https://github.com/Zuuu-jk/NUC14SRK-FanControl/releases), extract it and continue with step 2. The binaries are unsigned. Compare the ZIP with the published SHA-256 checksum.
+
+1. Install MSVC with C++17 support, the Windows SDK and the [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0). In an **x64 Developer PowerShell for Visual Studio**, run `./build-local.ps1` from the repository root. The script builds the service, runs simulated tests and packages the panel with the matching service hash. It requires no administrator privileges or fan access.
+2. Keep `package/GHelper-NUC.exe` and `package/NucFan.exe` together. The panel uses the [Windows x64 .NET Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0). The executable and service retain their original names for upgrades.
+3. Launch **GHelper-NUC.exe** as your regular user. Click **English** at the bottom right if the panel opens in Chinese. Install or update the on-demand fan service from the panel. Windows requests administrator approval for that step.
+4. Check the readings before starting. A dash means a sensor is unavailable. Confirm that **Restore auto** works before leaving the panel in the tray.
+
+## Choose how to cool the system
+
+| Control | Behavior |
+| --- | --- |
+| **Full speed** | Runs both fans for **15 seconds, 1 minute or 5 minutes**. The timer includes the ramp. |
+| **Fan curve** | Drag the points, then choose **Start control**. Runs until stopped or interrupted, including in the tray. |
+| **Restore auto** | Available on the panel and the tray menu during control. Cancels the session early. |
+| **Silent / Balanced / Turbo** | Requests an ASUS preset and Windows power mode on click. The highlight follows Armoury Crate selections where available. It cannot confirm the firmware's active mode. |
+| **Auto-start** | Opens the tray app at sign-in. Fan control always requires a manual start. |
+
+### How the curve works
+
+| CPU temperature | 40°C | 55°C | 65°C | 75°C | 85°C | 100°C |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Default fan duty | 60% | 65% | 75% | 90% | 95% | 100% |
+
+The GPU follows the same curve through 75°C and reaches full output at 85°C. The higher cooling demand drives both fans. A duty percentage is a PWM command. Each fan's measured RPM can differ.
+
+Both modes aim for a 2–3 second startup ramp. At low temperatures the controller can briefly request as little as 35% duty during the first 2.5 seconds. At CPU ≥90°C or GPU ≥80°C the controller bypasses the startup ramp. Timed boost also goes directly to full output when a temperature is unavailable. Steady curve settings stay within 60–100%. Initial speed, temperature and driver latency affect the actual ramp.
+
+Curve control smooths brief temperature spikes. Raw readings still trigger full output at **CPU 100°C or GPU 85°C**. At **CPU 102°C or GPU 88°C** the curve stops and the service attempts to return control to firmware. These are application thresholds. The app leaves BIOS settings and CPU power limits untouched.
+
+## Recovery and removal
+
+On lock, sleep, sign-out, shutdown, lost panel heartbeat or an invalid control reading, the service attempts to release the fans. Watch both RPM readings after stopping. If automatic control appears stuck, stop the workload, retry **Restore auto** and restart the computer if the problem persists.
+
+To uninstall, disable **Auto-start**, restore automatic control, then choose **Exit** from the tray. Once the service has stopped, run the following in an elevated PowerShell from the package directory.
+
+```powershell
+Start-Process -FilePath .\NucFan.exe -ArgumentList '--remove' -Wait
+```
+
+## Evidence and scope
+
+[Short tests on one ROG NUC 970](docs/measurements.md) recorded gradual startup, suppression of a brief CPU temperature spike and successful manual and timed handoffs. The [native tests](native/Tests.cpp) use a simulated clock and sensors. Simulated hours do not establish long-term hardware reliability. This beta needs independent verification of ramp behavior, fault recovery and compatibility.
+
+[Contributing](CONTRIBUTING.md) · [Security and reporting](SECURITY.md) · [Control algorithm](native/Curve.h) · [Windows service](native/NucFan.cpp)
+
+## Credits and license
+
+Modified on 2026-12-31. The ASUS ATKACPI interface and performance-mode mappings derive from [seerge/G-Helper v0.295](https://github.com/seerge/g-helper/tree/a3c3ccae51f005d92d8d4ee161e6661ab511274d). This variant adds a dedicated NUC panel, local fan service and dual-fan control policy. It is independent of ASUS and the upstream G-Helper project.
+
+Distributed under [GNU GPL v3](LICENSE). New code in this project is licensed under GPL-3.0-or-later.

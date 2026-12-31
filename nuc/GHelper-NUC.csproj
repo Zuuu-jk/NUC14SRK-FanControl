@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>GHelper</RootNamespace>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationIcon>favicon.ico</ApplicationIcon>
+    <PlatformTarget>x64</PlatformTarget>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Product>NUC14SRK Fan Control</Product>
+    <Title>NUC14SRK Fan Control</Title>
+    <Version>0.296.0</Version>
+    <!-- Avoid restoring ILLink.Tasks in offline single-file builds. -->
+    <EnableSingleFileAnalyzer>false</EnableSingleFileAnalyzer>
+    <UseAppHost>true</UseAppHost>
+  </PropertyGroup>
+</Project>
